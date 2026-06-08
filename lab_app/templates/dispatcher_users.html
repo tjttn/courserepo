@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление пользователями</h2>
+<table border="1" style="width: 100%;">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Баланс</th>
+            <th>Штрафов</th>
+            <th>Сумма долга</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for driver in drivers %}
+        <tr>
+            <td>{{ driver.driver_id }}</td>
+            <td>{{ driver.full_name }}</td>
+            <td>{{ driver.phone_number }}</td>
+            <td>{{ driver.time_ballance }}</td>
+            <td>{{ driver.fines_count }}</td>
+            <td>{{ driver.unpaid_amount or 0 }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

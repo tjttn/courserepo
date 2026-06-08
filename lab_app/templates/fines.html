@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Штрафы</h2>
+
+<div class="card">
+    <form method="get" style="display: flex; gap: 12px; align-items: flex-end;">
+        <div class="form-group" style="flex: 1;">
+            <label>Поиск по ФИО</label>
+            <input name="name" value="{{ name or '' }}" placeholder="Введите ФИО...">
+        </div>
+        <button type="submit" class="btn btn-primary">Найти</button>
+        <a href="/fines" class="btn btn-secondary">Сбросить</a>
+    </form>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Водитель</th>
+                <th>Парковка</th>
+                <th>Статус</th>
+                <th>Сумма</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.full_name }}</td>
+                <td>{{ r.parking_fine_adress }}</td>
+                <td><span class="status-badge 
+                    {% if r.fine_status == 'оплачен' %}status-paid
+                    {% elif r.fine_status == 'ожидает оплаты' %}status-pending
+                    {% elif r.fine_status == 'на рассмотрении' %}status-review
+                    {% else %}status-rejected{% endif %}">{{ r.fine_status }}</span></td>
+                <td>{{ r.fine_cost }} ₽</td>
+                <td>
+                    {% if r.fine_status != 'оплачен' and r.fine_status != 'отклонен' %}
+                        {% if current_user.role == 'driver' %}
+                        <form method="post" action="/driver/pay_fine/{{ r.fine_id }}" style="display:inline;">
+                            <button class="btn btn-success" style="padding: 6px 12px;">Оплатить</button>
+                        </form>
+                        {% elif current_user.role == 'dispatcher' %}
+                        <form method="post" action="/dispatcher/force_pay_fine/{{ r.fine_id }}" style="display:inline;">
+                            <button class="btn btn-success" style="padding: 6px 12px;">Оплатить</button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+        <a href="?page={{ page - 1 }}{% if name %}&name={{ name }}{% endif %}">Назад</a>
+    {% endif %}
+    
+    {% for p in range(1, pages + 1) %}
+        {% if p == page %}
+            <strong>{{ p }}</strong>
+        {% else %}
+            <a href="?page={{ p }}{% if name %}&name={{ name }}{% endif %}">{{ p }}</a>
+        {% endif %}
+    {% endfor %}
+    
+    {% if page < pages %}
+        <a href="?page={{ page + 1 }}{% if name %}&name={{ name }}{% endif %}">Вперёд</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

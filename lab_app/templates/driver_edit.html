@@ -1,0 +1,22 @@
+<!--driver_edit.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Редактирование водителя</h2>
+
+<form method="post">
+    ФИО:<br>
+    <input name="full_name" value="{{ r.full_name }}"><br><br>
+
+    Телефон:<br>
+    <input name="phone" value="{{ r.phone_number }}"><br><br>
+
+    Баланс:<br>
+    <input name="balance" value="{{ r.time_ballance }}"><br><br>
+
+    <button>Сохранить изменения</button>
+    <button type="button" onclick="location.href='/drivers'">Назад</button>
+
+</form>
+
+{% endblock %}

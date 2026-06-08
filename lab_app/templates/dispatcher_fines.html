@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление штрафами</h2>
+
+<div class="card">
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Водитель</th>
+                    <th>Адрес</th>
+                    <th>Статус</th>
+                    <th>Сумма</th>
+                    <th>Причина</th>
+                    <th>Инспектор</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fine in fines %}
+                <tr>
+                    <td>{{ fine.fine_id }}</td>
+                    <td>{{ fine.full_name }}</td>
+                    <td>{{ fine.parking_fine_adress }}</td>
+                    <td>
+                        <form method="post" action="/dispatcher/update_fine_status/{{ fine.fine_id }}" style="display: inline-flex; gap: 4px;">
+                            <select name="status" style="padding: 4px; font-size: 12px; width: auto;">
+                                <option value="на рассмотрении" {% if fine.fine_status == 'на рассмотрении' %}selected{% endif %}>На рассмотрении</option>
+                                <option value="ожидает оплаты" {% if fine.fine_status == 'ожидает оплаты' %}selected{% endif %}>Ожидает оплаты</option>
+                                <option value="оплачен" {% if fine.fine_status == 'оплачен' %}selected{% endif %}>Оплачен</option>
+                                <option value="отклонен" {% if fine.fine_status == 'отклонен' %}selected{% endif %}>Отклонен</option>
+                            </select>
+                            <button type="submit" class="btn btn-secondary" style="padding: 4px 8px;">Обновить</button>
+                        </form>
+                    </td>
+                    <td>{{ fine.fine_cost }} ₽</td>
+                    <td>{{ fine.why_fine }}</td>
+                    <td>{{ fine.inspector_name or '-' }}</td>
+                    <td>
+                        {% if fine.fine_status == 'ожидает оплаты' %}
+                        <form method="post" action="/dispatcher/force_pay_fine/{{ fine.fine_id }}" style="display:inline;">
+                            <button class="btn btn-success" style="padding: 6px 12px;">Оплатить</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Отчёт по парковке</h2>
+
+<div class="card">
+    <form method="post" id="reportForm">
+        <div class="form-group">
+            <label>Период</label>
+            <select name="period">
+                <option value="day">За день</option>
+                <option value="week">За неделю</option>
+                <option value="month">За месяц</option>
+                <option value="all">За всё время</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">Сформировать отчёт</button>
+            {% if rows %}
+            <button type="button" class="btn btn-secondary" onclick="downloadPDF()">Скачать PDF</button>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if rows %}
+<div class="card" id="reportContent">
+    <h3>Детализация</h3>
+    <div style="overflow-x: auto;">
+        <table class="report-table">
+            <thead>
+                <tr>
+                    <th>ФИО водителя</th>
+                    <th>Баланс времени</th>
+                    <th>Гос. номер</th>
+                    <th>Штрафное время</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.full_name }}</td>
+                    <td>{{ "%.0f"|format(r.time_ballance) }}</td>
+                    <td>{{ r.car_number or '-' }}</td>
+                    <td>{{ r.fine_time or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function downloadPDF() {
+    var form = document.getElementById('reportForm');
+    var formData = new FormData(form);
+    
+    fetch('/download_report_pdf', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => {
+        if (response.ok) {
+            return response.blob();
+        }
+        throw new Error('Network response was not ok.');
+    })
+    .then(blob => {
+        var url = window.URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'report.pdf';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Ошибка при скачивании PDF');
+    });
+}
+</script>
+{% endblock %}

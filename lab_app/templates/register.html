@@ -1,0 +1,39 @@
+{% extends "base_auth.html" %}
+{% block content %}
+<h2>Регистрация</h2>
+<form method="post">
+    <div class="form-group">
+        <label>Логин</label>
+        <input type="text" name="username" required>
+    </div>
+    <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" name="password" required>
+    </div>
+    <div class="form-group">
+        <label>Подтверждение пароля</label>
+        <input type="password" name="confirm_password" required>
+    </div>
+    
+    <hr style="margin: 24px 0; border: none; border-top: 1px solid var(--border);">
+    
+    <h3 style="margin-bottom: 20px; font-size: 16px;">Личные данные</h3>
+    
+    <div class="form-group">
+        <label>ФИО</label>
+        <input type="text" name="full_name" required>
+    </div>
+    <div class="form-group">
+        <label>Номер телефона</label>
+        <input type="text" name="phone_number" placeholder="79990000001" required>
+    </div>
+    <div class="form-group">
+        <label>Номер автомобиля</label>
+        <input type="text" name="car_number" placeholder="А123ВС777" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Зарегистрироваться</button>
+</form>
+<div class="auth-link">
+    Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a>
+</div>
+{% endblock %}

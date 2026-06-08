@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Личный кабинет</h2>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Баланс времени</div>
+        <div class="stat-value">{{ "%.0f"|format(driver.time_ballance) }}</div>
+        <div class="stat-label">минут</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Денежный баланс</div>
+        <div class="stat-value">{{ "%.2f"|format(driver.money_balance) }}</div>
+        <div class="stat-label">рублей</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Активных штрафов</div>
+        <div class="stat-value">{{ fines|selectattr("fine_status", "equalto", "ожидает оплаты")|list|length }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Личные данные</h3>
+    <table style="width: auto;">
+        <tr><th style="background: none;">ФИО</th><td>{{ driver.full_name }}</td></tr>
+        <tr><th style="background: none;">Телефон</th><td>{{ driver.phone_number }}</td></tr>
+        <tr><th style="background: none;">ID</th><td>{{ current_user.driver_id }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Пополнение баланса</h3>
+    <form method="post" action="/driver/add_money" style="display: flex; gap: 16px; align-items: flex-end;">
+        <div class="form-group" style="flex: 1; margin-bottom: 0;">
+            <label>Сумма пополнения (руб.)</label>
+            <input type="number" name="amount" step="100" min="100" required placeholder="Введите сумму">
+        </div>
+        <button type="submit" class="btn btn-primary">Пополнить</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Мои автомобили</h3>
+    <table>
+        <thead><tr><th>Номер</th><th>Штрафное время</th></thead>
+        <tbody>
+            {% for car in cars %}
+            <tr><td>{{ car.car_number }}</td><td>{{ car.fine_time if car.fine_time else '-' }}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Мои штрафы</h3>
+    {% if fines %}
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Адрес</th>
+                <th>Статус</th>
+                <th>Сумма</th>
+                <th>Причина</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fine in fines %}
+            <tr>
+                <td>{{ fine.fine_id }}</td>
+                <td>{{ fine.parking_fine_adress }}</td>
+                <td><span class="status-badge 
+                    {% if fine.fine_status == 'оплачен' %}status-paid
+                    {% elif fine.fine_status == 'ожидает оплаты' %}status-pending
+                    {% elif fine.fine_status == 'на рассмотрении' %}status-review
+                    {% else %}status-rejected{% endif %}">{{ fine.fine_status }}</span></td>
+                <td>{{ fine.fine_cost }} ₽</td>
+                <td>{{ fine.why_fine }}</td>
+                <td>
+                    {% if fine.fine_status == 'ожидает оплаты' %}
+                    <form method="post" action="/driver/pay_fine/{{ fine.fine_id }}">
+                        <button class="btn btn-success" style="padding: 6px 12px;">Оплатить</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; color: var(--text-secondary);">У вас нет штрафов</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Проверка штрафов</h2>
+
+{% if pending_fines %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Ожидают проверки</div>
+        <div class="stat-value">{{ pending_count }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Штрафы на рассмотрении</h3>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Водитель</th>
+                    <th>Адрес</th>
+                    <th>Сумма</th>
+                    <th>Причина</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fine in pending_fines %}
+                <tr>
+                    <td>{{ fine.fine_id }}</td>
+                    <td>{{ fine.full_name }}</td>
+                    <td>{{ fine.parking_fine_adress }}</td>
+                    <td>{{ fine.fine_cost }} ₽</td>
+                    <td>{{ fine.why_fine }}</td>
+                    <td>
+                        <form method="post" action="/inspector/verify_fine/{{ fine.fine_id }}" style="display: flex; gap: 8px; align-items: center;">
+                            <button name="action" value="confirm" class="btn btn-success" style="padding: 6px 16px;">Подтвердить</button>
+                            <button name="action" value="reject" class="btn btn-danger" style="padding: 6px 16px;">Отклонить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="card" style="text-align: center;">
+    <p style="color: var(--text-secondary);">Нет штрафов, требующих проверки</p>
+</div>
+{% endif %}
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">История проверок</h3>
+    <a href="/fines" class="btn btn-secondary">Просмотреть все штрафы</a>
+</div>
+{% endblock %}

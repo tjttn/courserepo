@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Добавление парковки</h2>
+
+<div class="card">
+    <form method="post">
+        <div class="form-group">
+            <label>Адрес парковки</label>
+            <input type="text" name="adress" required placeholder="г. Москва, ул. Примерная, д. 1">
+        </div>
+        
+        <div class="form-group">
+            <label>Количество парковочных мест</label>
+            <input type="number" name="total_spaces" required min="1" max="1000" value="10">
+            <small style="color: var(--text-secondary);">Будут автоматически созданы парковочные места</small>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">Добавить парковку</button>
+            <button type="button" class="btn btn-secondary" onclick="location.href='/parkings'">Отмена</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Информация</h3>
+    <p>При добавлении парковки автоматически:</p>
+    <ul>
+        <li>Создаётся запись в таблице parking</li>
+        <li>Создаются парковочные места (parking_space)</li>
+        <li>Адрес добавляется в список разрешённых для штрафов</li>
+    </ul>
+</div>
+
+{% endblock %}

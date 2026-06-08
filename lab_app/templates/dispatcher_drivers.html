@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление водителями</h2>
+
+<div class="card">
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>ФИО</th>
+                    <th>Телефон</th>
+                    <th>Баланс времени (мин)</th>
+                    <th>Денежный баланс (руб)</th>
+                    <th>Кол-во штрафов</th>
+                    <th>Сумма долга</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for driver in drivers %}
+                <tr>
+                    <td>{{ driver.driver_id }}</td>
+                    <td>{{ driver.full_name }}</td>
+                    <td>{{ driver.phone_number }}</td>
+                    <td>{{ "%.0f"|format(driver.time_ballance) }}</td>
+                    <td style="color: {% if (driver.money_balance or 0) < 1000 %}#ff9800{% else %}#00897b{% endif %}">
+                        {{ "%.2f"|format(driver.money_balance or 0) }} ₽
+                    </td>
+                    <td>{{ driver.fines_count or 0 }}</td>
+                    <td style="color: {% if (driver.unpaid_amount or 0) > 0 %}#ff9800{% else %}#00897b{% endif %}">
+                        {{ "%.2f"|format(driver.unpaid_amount or 0) }} ₽
+                    </td>
+                    <td>
+                        <a href="/dispatcher/driver_edit/{{ driver.driver_id }}" class="btn btn-secondary" style="padding: 6px 12px; text-decoration: none;">Редактировать</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

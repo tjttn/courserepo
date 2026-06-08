@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Парковки</h2>
+
+<div class="card">
+    <div style="overflow-x: auto;">
+        <table class="parking-table">
+            <thead>
+                <tr>
+                    <th>Адрес</th>
+                    <th>Свободные места</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.parking_adress }}</td>
+                    <td>
+                        {% if current_user.role == 'dispatcher' %}
+                        <form method="post" action="/parking_update/{{ r.parking_id }}" style="display: flex; gap: 8px;">
+                            <input type="number" name="free_places" value="{{ r['free-places'] }}" min="0" style="width: 100px;">
+                            <button type="submit" class="btn btn-secondary" style="padding: 4px 12px;">Сохранить</button>
+                        </form>
+                        {% else %}
+                        {{ r['free-places'] }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Редактирование водителя</h2>
+
+<div class="card">
+    <form method="post">
+        <div class="form-group">
+            <label>ФИО</label>
+            <input type="text" name="full_name" value="{{ driver.full_name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Телефон</label>
+            <input type="text" name="phone_number" value="{{ driver.phone_number }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Баланс времени (минут)</label>
+            <input type="number" name="time_ballance" value="{{ driver.time_ballance }}" step="0.5" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Денежный баланс (рублей)</label>
+            <input type="number" name="money_balance" value="{{ driver.money_balance }}" step="100" required>
+        </div>
+        
+        <div style="display: flex; gap: 12px;">
+            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+            <a href="/dispatcher/drivers" class="btn btn-secondary">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

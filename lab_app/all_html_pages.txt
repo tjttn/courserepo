@@ -1,0 +1,244 @@
+<!--base.html-->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Парковка</title>
+    <script src="/static/script.js"></script>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<nav>
+    <a href="/parkings">Парковки</a> |
+    <a href="/drivers">Водители</a> |
+    <a href="/fines">Штрафы</a> |
+    <a href="/report">Отчёт</a> |
+    <button onclick="savePDF()">Сохранить в PDF</button>
+</nav>
+
+<hr>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
+
+<!--driver_edit.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Редактирование водителя</h2>
+
+<form method="post">
+    ФИО:<br>
+    <input name="full_name" value="{{ r.full_name }}"><br><br>
+
+    Телефон:<br>
+    <input name="phone" value="{{ r.phone_number }}"><br><br>
+
+    Баланс:<br>
+    <input name="balance" value="{{ r.time_ballance }}"><br><br>
+
+    <button>Сохранить изменения</button>
+    <button type="button" onclick="location.href='/drivers'">Назад</button>
+
+</form>
+
+{% endblock %}
+
+<!--drivers.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Водители</h2>
+
+<table border="1">
+<tr>
+    <th>ФИО</th>
+    <th>Телефон</th>
+    <th>Баланс</th>
+    <th>Редактирование</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+    <td>{{ r.full_name }}</td>
+    <td>{{ r.phone_number }}</td>
+    <td>{{ r.time_ballance }}</td>
+    <td>
+        <a href="/driver_edit/{{ r.driver_id }}">✏️</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}
+
+<!--fines.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Штрафы</h2>
+
+<form method="get">
+    ФИО:
+    <input name="name" value="{{ name or '' }}">
+    <button>Применить</button>
+    <a href="/fines">Сбросить</a>
+</form>
+
+<br>
+
+<table border="1">
+<tr>
+    <th>Водитель</th>
+    <th>Парковка</th>
+    <th>Статус</th>
+    <th>Сумма</th>
+    <th></th>
+</tr>
+
+{% for r in rows %}
+<tr>
+    <td>{{ r.full_name }}</td>
+    <td>{{ r.parking_fine_adress }}</td>
+    <td>{{ r.fine_status }}</td>
+    <td>{{ r.fine_cost }}</td>
+    <td>
+        {% if r.fine_status != 'оплачен' %}
+        <form method="post" action="/pay_fine">
+            <input type="hidden" name="fine_id" value="{{ r.fine_id }}">
+            <button>Оплатить</button>
+        </form>
+        {% endif %}
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+<br>
+
+<!-- ПАГИНАЦИЯ -->
+<div>
+{% if page > 1 %}
+    <a href="?page={{ page - 1 }}{% if name %}&name={{ name }}{% endif %}"><<</a>
+{% endif %}
+
+{% for p in range(1, pages + 1) %}
+    {% if p == page %}
+        <strong>{{ p }}</strong>
+    {% else %}
+        <a href="?page={{ p }}{% if name %}&name={{ name }}{% endif %}">{{ p }}</a>
+    {% endif %}
+{% endfor %}
+
+{% if page < pages %}
+    <a href="?page={{ page + 1 }}{% if name %}&name={{ name }}{% endif %}">>></a>
+{% endif %}
+</div>
+
+{% endblock %}
+
+<!--parking_add.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Добавить парковку</h2>
+
+<form method="post">
+    Адрес:<br>
+    <input name="adress"><br><br>
+
+    Свободные места:<br>
+    <input name="free_places"><br><br>
+
+    <button>Добавить</button>
+    <button type="button" onclick="location.href='/parkings'">Назад</button>
+
+</form>
+
+{% endblock %}
+
+<!--parkings.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2 id="title">Парковки</h2>
+<button id="addBtn" onclick="location.href='/parking_add'">Добавить запись</button>
+
+<div id="selectedBar" style="display:none">
+    Выбрано: <span id="count">0</span>
+    <button onclick="deleteSelected()">Удалить</button>
+</div>
+
+<br><br>
+
+<table border="1">
+<tr>
+    <th>✓</th>
+    <th>Адрес</th>
+    <th>Свободные места</th>
+    <th></th>
+</tr>
+
+{% for r in rows %}
+<tr>
+<form method="post">
+    <td>
+        <input
+            type="checkbox"
+            class="chk"
+            value="{{ r.parking_adress }}"
+        >
+    </td>
+    <td>{{ r.parking_adress }}</td>
+    <td>
+        <input name="free_places" value="{{ r['free-places'] }}">
+        <input type="hidden" name="adress" value="{{ r.parking_adress }}">
+    </td>
+    <td>
+        <button>Сохранить</button>
+    </td>
+</form>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}
+
+<!--report.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Информация об автомобилях пользователей</h2>
+
+<form method="post">
+    <button>Сформировать отчёт</button>
+</form>
+
+<br>
+
+<table border="1" cellpadding="5">
+<tr>
+    <th>ФИО водителя</th>
+    <th>Баланс времени</th>
+    <th>Гос. номер автомобиля</th>
+    <th>Штрафное время</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+    <td>{{ r.full_name }}</td>
+    <td>{{ r.time_ballance }}</td>
+    <td>{{ r.car_number or '—' }}</td>
+    <td>{{ r.fine_time or '—' }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<br>
+
+{% endblock %}

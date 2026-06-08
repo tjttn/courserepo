@@ -1,0 +1,27 @@
+<!--drivers.html-->
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Водители</h2>
+
+<table border="1">
+<tr>
+    <th>ФИО</th>
+    <th>Телефон</th>
+    <th>Баланс</th>
+    <th>Редактирование</th>
+</tr>
+
+{% for r in rows %}
+<tr>
+    <td>{{ r.full_name }}</td>
+    <td>{{ r.phone_number }}</td>
+    <td>{{ r.time_ballance }}</td>
+    <td>
+        <a href="/driver_edit/{{ r.driver_id }}">✏️</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

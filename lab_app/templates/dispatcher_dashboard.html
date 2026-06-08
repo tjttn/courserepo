@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Всего водителей</div>
+        <div class="stat-value">{{ drivers_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Неоплаченных штрафов</div>
+        <div class="stat-value">{{ unpaid_fines }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Общий баланс (минут)</div>
+        <div class="stat-value">{{ "%.0f"|format(total_balance) }}</div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 style="margin-bottom: 16px;">Быстрые действия</h3>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="/dispatcher/drivers" class="btn btn-primary">Управление водителями</a>
+        <a href="/dispatcher/fines" class="btn btn-primary">Управление штрафами</a>
+        <a href="/report" class="btn btn-secondary">Сформировать отчёт</a>
+    </div>
+</div>
+{% endblock %}
